@@ -10,6 +10,8 @@
 //   → host bridge [untuk syscall, ObjC, external calls]
 //   → execute WASM di browser
 
+pub mod apk;
+pub mod dex;
 pub mod macho_loader;
 pub mod arm64_decoder;
 pub mod wasm_codegen;
