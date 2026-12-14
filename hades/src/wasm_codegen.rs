@@ -11,6 +11,9 @@ use crate::abi::AbiGlobals;
 
 pub struct WasmCodegen {
     module: Module,
+    // Register-file layout descriptor; global indices are currently
+    // hardcoded in the translators, this keeps the mapping in one place.
+    #[allow(dead_code)]
     abi: AbiGlobals,
     /// Memory size in pages (64KB each)
     memory_pages: u32,
@@ -58,31 +61,31 @@ impl WasmCodegen {
         let mut types = TypeSection::new();
 
         // Type 0: main() -> void (entry point)
-        types.ty().function(FuncType::new([], []));
+        types.ty().function([], []);
 
         // Type 1: host_bridge_call(id: i32, arg0: i64, arg1: i64) -> i64
-        types.ty().function(FuncType::new(
+        types.ty().function(
             [ValType::I32, ValType::I64, ValType::I64],
             [ValType::I64],
-        ));
+        );
 
         // Type 2: host_mem_read(addr: i32, len: i32) -> i64
-        types.ty().function(FuncType::new(
+        types.ty().function(
             [ValType::I32, ValType::I32],
             [ValType::I64],
-        ));
+        );
 
         // Type 3: host_mem_write(addr: i32, val: i64, len: i32) -> void
-        types.ty().function(FuncType::new(
+        types.ty().function(
             [ValType::I32, ValType::I64, ValType::I32],
             [],
-        ));
+        );
 
         // Type 4: host_syscall(nr: i32, args: i64) -> i64
-        types.ty().function(FuncType::new(
+        types.ty().function(
             [ValType::I32, ValType::I64],
             [ValType::I64],
-        ));
+        );
 
         self.module.section(&types);
     }
@@ -94,28 +97,28 @@ impl WasmCodegen {
         imports.import(
             "hades",
             "host_call",
-            EntityType::Function(FunctionType::from(1)), // Type index 1
+            EntityType::Function(1), // Type index 1
         );
 
         // Host bridge: memory read
         imports.import(
             "hades",
             "host_mem_read",
-            EntityType::Function(FunctionType::from(2)),
+            EntityType::Function(2),
         );
 
         // Host bridge: memory write
         imports.import(
             "hades",
             "host_mem_write",
-            EntityType::Function(FunctionType::from(3)),
+            EntityType::Function(3),
         );
 
         // Host bridge: syscall
         imports.import(
             "hades",
             "host_syscall",
-            EntityType::Function(FunctionType::from(4)),
+            EntityType::Function(4),
         );
 
         self.module.section(&imports);
@@ -149,27 +152,27 @@ impl WasmCodegen {
         // X0-X30 (31 registers, mutable i64)
         for _ in 0..31 {
             globals.global(
-                GlobalType { val_type: ValType::I64, mutable: true },
-                ConstExpr::i64_const(0),
+                GlobalType { val_type: ValType::I64, mutable: true, shared: false },
+                &ConstExpr::i64_const(0),
             );
         }
 
         // SP (stack pointer, mutable i64)
         globals.global(
-            GlobalType { val_type: ValType::I64, mutable: true },
-            ConstExpr::i64_const(0),
+            GlobalType { val_type: ValType::I64, mutable: true, shared: false },
+            &ConstExpr::i64_const(0),
         );
 
         // PC (program counter, mutable i64)
         globals.global(
-            GlobalType { val_type: ValType::I64, mutable: true },
-            ConstExpr::i64_const(0),
+            GlobalType { val_type: ValType::I64, mutable: true, shared: false },
+            &ConstExpr::i64_const(0),
         );
 
         // NZCV (condition flags, mutable i32)
         globals.global(
-            GlobalType { val_type: ValType::I32, mutable: true },
-            ConstExpr::i32_const(0),
+            GlobalType { val_type: ValType::I32, mutable: true, shared: false },
+            &ConstExpr::i32_const(0),
         );
 
         self.module.section(&globals);
@@ -179,10 +182,10 @@ impl WasmCodegen {
         let mut exports = ExportSection::new();
 
         // Export memory
-        exports.export("memory", Export::Memory(0));
+        exports.export("memory", ExportKind::Memory, 0);
 
         // Export main function
-        exports.export("hades_main", Export::Function(4)); // 4 imports + 0 local = index 4
+        exports.export("hades_main", ExportKind::Func, 4); // 4 imports + 0 local = index 4
 
         self.module.section(&exports);
     }
@@ -326,7 +329,7 @@ impl WasmCodegen {
             "sdiv" => func.instruction(&Instruction::I64DivS),
             "udiv" => func.instruction(&Instruction::I64DivU),
             _ => func.instruction(&Instruction::Nop),
-        }
+        };
 
         // Store result
         func.instruction(&Instruction::GlobalSet(dst.unwrap() as u32));
@@ -353,7 +356,7 @@ impl WasmCodegen {
             "orr" => func.instruction(&Instruction::I64Or),
             "eor" => func.instruction(&Instruction::I64Xor),
             _ => func.instruction(&Instruction::Nop),
-        }
+        };
 
         func.instruction(&Instruction::GlobalSet(dst.unwrap() as u32));
     }
@@ -392,11 +395,11 @@ impl WasmCodegen {
                 func.instruction(&Instruction::I32WrapI64);
                 func.instruction(&Instruction::I32Store8(MemArg { offset: 0, align: 0, memory_index: 0 }));
             }
-            _ => func.instruction(&Instruction::Nop),
+            _ => { func.instruction(&Instruction::Nop); }
         }
     }
 
-    fn translate_branch(&self, func: &mut Function, insn: &DecodedInstruction, base_vaddr: u64) {
+    fn translate_branch(&self, func: &mut Function, insn: &DecodedInstruction, _base_vaddr: u64) {
         // Phase 1: state machine approach
         // Set PC to target, the main loop will pick up from there
         match insn.mnemonic.as_str() {
@@ -448,7 +451,7 @@ impl WasmCodegen {
                 func.instruction(&Instruction::I32WrapI64);
                 func.instruction(&Instruction::GlobalSet(33));
             }
-            _ => func.instruction(&Instruction::Nop),
+            _ => { func.instruction(&Instruction::Nop); }
         }
     }
 
@@ -474,13 +477,13 @@ impl WasmCodegen {
             "lsr" => func.instruction(&Instruction::I64ShrU),
             "asr" => func.instruction(&Instruction::I64ShrS),
             _ => func.instruction(&Instruction::Nop),
-        }
+        };
 
         func.instruction(&Instruction::GlobalSet(dst.unwrap() as u32));
     }
 
     fn add_data_section(&mut self) {
-        let mut data = DataSection::new();
+        let data = DataSection::new();
 
         // Data segment 0: initialize memory with Mach-O segments
         // For Phase 1: empty data section

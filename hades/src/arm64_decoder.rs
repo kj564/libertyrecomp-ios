@@ -77,6 +77,8 @@ impl Arm64Decoder {
         instructions
     }
 
+    // Used by disassembly/report rendering (kept for upcoming UI work)
+    #[allow(dead_code)]
     fn reg_name(n: u8) -> &'static str {
         const NAMES: &[&str] = &[
             "x0","x1","x2","x3","x4","x5","x6","x7","x8","x9",
@@ -303,7 +305,7 @@ impl Arm64Decoder {
     }
 }
 
-#[derive(Default, Debug)]
+#[derive(Default, Clone, Debug)]
 pub struct CoverageReport {
     pub total: usize,
     pub arithmetic: usize,

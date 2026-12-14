@@ -12,7 +12,7 @@
 //   Output: WASM module ready to execute in browser
 
 use crate::macho_loader::MachOLoader;
-use crate::arm64_decoder::{Arm64Decoder, DecodedInstruction, CoverageReport};
+use crate::arm64_decoder::{Arm64Decoder, CoverageReport};
 use crate::wasm_codegen::WasmCodegen;
 use crate::interpreter::FallbackInterpreter;
 
@@ -131,13 +131,15 @@ impl HybridRecompiler {
         report.push_str(&format!("Segments: {}\n", self.loader.segments.len()));
         report.push_str(&format!("Sections: {}\n", self.loader.sections.len()));
         report.push_str(&format!("Symbols: {}\n", self.loader.symbols.len()));
-        report.push_str(&format!("Functions: {}\n\n", self.loader.get_functions().len()));
+        report.push_str(&format!("Functions: {}\n", self.loader.get_functions().len()));
+        report.push_str(&format!("Encrypted (cryptid): {}\n", self.loader.cryptid));
+        report.push_str(&format!("Dylibs ({}): {}\n\n", self.loader.libs.len(), self.loader.libs.join(", ")));
 
         // Segment info
         report.push_str("Segments:\n");
         for seg in &self.loader.segments {
             report.push_str(&format!(
-                "  {:16s} vmaddr=0x{:016x} vmsize=0x{:x} fileoff=0x{:x} filesize=0x{:x}\n",
+                "  {:16} vmaddr=0x{:016x} vmsize=0x{:x} fileoff=0x{:x} filesize=0x{:x}\n",
                 seg.name, seg.vmaddr, seg.vmsize, seg.fileoff, seg.filesize
             ));
         }
@@ -146,7 +148,7 @@ impl HybridRecompiler {
         report.push_str("\nSections:\n");
         for sect in &self.loader.sections {
             report.push_str(&format!(
-                "  {:s}.{:s} addr=0x{:016x} size=0x{:x} kind={:?}\n",
+                "  {}.{} addr=0x{:016x} size=0x{:x} kind={:?}\n",
                 sect.segname, sect.sectname, sect.addr, sect.size, sect.kind
             ));
         }

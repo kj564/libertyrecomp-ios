@@ -23,4 +23,4 @@ pub use arm64_decoder::Arm64Decoder;
 pub use wasm_codegen::WasmCodegen;
 pub use host_bridge::HostBridge;
 pub use interpreter::FallbackInterpreter;
-pub use recompiler::HybridRecompiler;
+pub use recompiler::{HybridRecompiler, RecompileResult};

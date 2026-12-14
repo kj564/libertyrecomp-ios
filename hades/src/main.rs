@@ -80,7 +80,7 @@ impl HadesApp {
             self.recompiling = true;
 
             let data = data.clone();
-            let status = self.status.clone();
+            // (status updates are synchronous for now)
 
             // Run recompilation (synchronous for now)
             match hades::HybridRecompiler::from_binary(&data) {

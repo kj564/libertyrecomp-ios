@@ -18,7 +18,6 @@
 //   - NZCV → WASM globals (i32)
 //   - PC → WASM global (i64)
 
-use wasm_encoder::GlobalType;
 use wasm_encoder::ValType;
 
 pub const NUM_REGISTERS: usize = 31; // X0-X30

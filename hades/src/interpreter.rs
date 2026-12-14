@@ -25,7 +25,7 @@ impl FallbackInterpreter {
 
     /// Execute an unknown ARM64 instruction via interpretation.
     /// Returns the new PC value (usually addr + 4).
-    pub fn execute(&mut self, insn: &DecodedInstruction, registers: &mut [i64; 31], sp: &mut i64, pc: &mut i64) -> i64 {
+    pub fn execute(&mut self, insn: &DecodedInstruction, _registers: &mut [i64; 31], _sp: &mut i64, pc: &mut i64) -> i64 {
         self.fallback_count += 1;
         self.fallback_mnemonics.insert(insn.mnemonic.clone());
 
