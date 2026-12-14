@@ -18,8 +18,7 @@ path = "src/lib.rs"
 # Mach-O binary parser (zero-copy, supports Mach-O 32/64-bit)
 goblin = "0.9"
 
-# ARM64 (AArch64) disassembler
-bad64 = "0.5"
+# ARM64 (AArch64) disassembler — pure Rust, no C++ deps (WASM compatible)
 
 # WASM module encoder (bytecodealliance official)
 wasm-encoder = "0.219"
