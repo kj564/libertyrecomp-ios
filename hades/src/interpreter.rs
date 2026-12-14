@@ -36,11 +36,11 @@ impl FallbackInterpreter {
         // 1. Pure Rust interpretation (this function, extended)
         // 2. Delegate to Unicorn WASM (load instruction into Unicorn, execute)
 
-        web_sys::console::warn_1(
+        crate::log_warn(
             &format!(
                 "Hades Fallback: 0x{:08x} at 0x{:016x} ({})",
                 insn.raw, insn.addr, insn.mnemonic
-            ).into()
+            )
         );
 
         // Advance PC by 4 (standard ARM64 instruction size)
@@ -48,10 +48,14 @@ impl FallbackInterpreter {
         *pc
     }
 
-    /// Check if the fallback interpreter should be used for this instruction
+    /// Check if the fallback interpreter/host bridge should handle this
+    /// instruction instead of the static translator.
     pub fn should_fallback(&self, insn: &DecodedInstruction) -> bool {
-        matches!(insn.category,
+        matches!(
+            insn.category,
             crate::arm64_decoder::InstructionCategory::Unknown
+                | crate::arm64_decoder::InstructionCategory::Atomic
+                | crate::arm64_decoder::InstructionCategory::System
         )
     }
 

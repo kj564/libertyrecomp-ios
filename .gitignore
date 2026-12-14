@@ -1,0 +1,4 @@
+# Rust / Trunk build artifacts (built in CI, deployed to GitHub Pages)
+hades/target/
+hades/Cargo.lock
+/dist/

@@ -74,40 +74,52 @@ impl HybridRecompiler {
         let coverage = self.decoder.analyze_coverage(&instructions);
         self.coverage = Some(coverage.clone());
 
-        web_sys::console::log_1(
+        crate::log_info(
             &format!(
-                "Hades: Decoded {} instructions. Coverage: {:.1}% ({} supported, {} unknown, {} syscall, {} external)",
+                "Hades: Decoded {} instructions. Coverage: {:.1}% ({} supported, {} unknown, {} syscall, {} external, {} atomic, {} system)",
                 instruction_count,
                 coverage.coverage_percent(),
-                instruction_count - coverage.unknown - coverage.syscall - coverage.external_call,
+                coverage.supported(),
                 coverage.unknown,
                 coverage.syscall,
-                coverage.external_call
-            ).into()
+                coverage.external_call,
+                coverage.atomic,
+                coverage.system
+            )
         );
 
         // 4. Count fallback instances (for statistics)
+        self.fallback.fallback_count = 0;
+        self.fallback.fallback_mnemonics.clear();
         for insn in &instructions {
             if self.fallback.should_fallback(insn) {
+                self.fallback.fallback_count += 1;
                 self.fallback.fallback_mnemonics.insert(insn.mnemonic.clone());
             }
         }
 
-        // 5. Generate WASM module
+        // 5. Generate WASM module with the Mach-O image mapped into linear
+        // memory and PC initialized to the real entry point.
+        let mapped_segments = self.loader.mapped_segments();
         let codegen = WasmCodegen::new(memory_pages);
-        let wasm_bytes = codegen.build(&instructions, base_vaddr);
+        let wasm_bytes = codegen.build_with_image(
+            &instructions,
+            base_vaddr,
+            self.loader.entry_point,
+            &mapped_segments,
+        );
 
         // 6. Get function count
         let functions = self.loader.get_functions();
         let function_count = functions.len();
 
-        web_sys::console::log_1(
+        crate::log_info(
             &format!(
                 "Hades: Generated WASM module ({} bytes, {} functions, {} fallback mnemonics)",
                 wasm_bytes.len(),
                 function_count,
                 self.fallback.fallback_mnemonics.len()
-            ).into()
+            )
         );
 
         Ok(RecompileResult {
@@ -168,6 +180,8 @@ impl HybridRecompiler {
             report.push_str(&format!("  NOP: {}\n", cov.nop));
             report.push_str(&format!("  Syscall: {}\n", cov.syscall));
             report.push_str(&format!("  External call: {}\n", cov.external_call));
+            report.push_str(&format!("  Atomic (fallback): {}\n", cov.atomic));
+            report.push_str(&format!("  System (fallback): {}\n", cov.system));
             report.push_str(&format!("  Unknown (fallback): {}\n", cov.unknown));
         }
 

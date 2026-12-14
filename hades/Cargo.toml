@@ -23,6 +23,16 @@ goblin = "0.9"
 # WASM module encoder (bytecodealliance official)
 wasm-encoder = "0.219"
 
+# Utilities
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+
+# Web UI + browser bindings are wasm32-only. Keeping them target-gated lets
+# the core library (loader/decoder/codegen) build and unit-test on the host:
+#   cargo test --lib
+[target.'cfg(target_arch = "wasm32")'.dependencies]
 # Web framework for WASM
 eframe = { version = "0.29", default-features = false, features = ["default_fonts", "wgpu"] }
 egui = "0.29"
@@ -37,10 +47,5 @@ web-sys = { version = "0.3", features = [
   "console", "Performance", "Storage",
 ] }
 
-# Utilities
-log = "0.4"
 console_log = "1"
 console_error_panic_hook = "0.1"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-anyhow = "1"
