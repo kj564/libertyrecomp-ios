@@ -35,7 +35,7 @@ js-sys = "0.3"
 web-sys = { version = "0.3", features = [
   "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement",
   "HtmlInputElement", "File", "FileList", "Blob", "Url",
-  "Console", "Performance", "Storage",
+  "console", "Performance", "Storage",
   "WebAssembly", "WebAssemblyMemory", "WebAssemblyModule", "WebAssemblyInstance",
 ] }
 
