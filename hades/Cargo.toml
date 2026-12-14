@@ -36,7 +36,6 @@ web-sys = { version = "0.3", features = [
   "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement",
   "HtmlInputElement", "File", "FileList", "Blob", "Url",
   "console", "Performance", "Storage",
-  "WebAssembly", "WebAssemblyMemory", "WebAssemblyModule", "WebAssemblyInstance",
 ] }
 
 # Utilities
