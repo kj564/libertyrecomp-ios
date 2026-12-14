@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Hades — IPA to WASM Recompiler</title>
+  <link data-trunk rel="icon" href="icon.png" />
+  <link data-trunk rel="rust" data-bin="hades" data-wasm-opt="z" data-weak-refs />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0a0a0f; color: #e4e4e7;
+      font-family: -apple-system, system-ui, sans-serif;
+    }
+    #hades_canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #hades_loading {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; pointer-events: none;
+    }
+    #hades_loading .logo {
+      width: 72px; height: 72px; border-radius: 18px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 20px 40px -10px rgba(99,102,241,0.5);
+    }
+    #hades_loading .title { font-size: 24px; font-weight: 700; }
+    #hades_loading .subtitle { font-size: 13px; color: #71717a; }
+  </style>
+</head>
+<body>
+  <canvas id="hades_canvas"></canvas>
+  <div id="hades_loading">
+    <div class="logo">🔥</div>
+    <div class="title">Hades</div>
+    <div class="subtitle">Mach-O → WASM Recompiler</div>
+  </div>
+</body>
+</html>

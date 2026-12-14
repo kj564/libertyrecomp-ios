@@ -1,0 +1,48 @@
+[package]
+name = "hades"
+description = "Hades — Mach-O ARM64 → WASM Static Recompiler with Hybrid Fallback"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "hades"
+path = "src/main.rs"
+
+[lib]
+name = "hades"
+path = "src/lib.rs"
+
+[dependencies]
+# Mach-O binary parser (zero-copy, supports Mach-O 32/64-bit)
+goblin = "0.9"
+
+# ARM64 (AArch64) disassembler
+bad64 = "0.5"
+
+# WASM module encoder (bytecodealliance official)
+wasm-encoder = "0.219"
+
+# Web framework for WASM
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "wgpu"] }
+egui = "0.29"
+
+# WASM bindings
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+  "Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement",
+  "HtmlInputElement", "File", "FileList", "Blob", "Url",
+  "Console", "Performance", "Storage",
+  "WebAssembly", "WebAssemblyMemory", "WebAssemblyModule", "WebAssemblyInstance",
+] }
+
+# Utilities
+log = "0.4"
+console_log = "1"
+console_error_panic_hook = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"

@@ -1,0 +1,51 @@
+name: Build Hades (WASM)
+
+on:
+  push:
+    paths:
+      - 'hades/**'
+      - '.github/workflows/build-hades.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install trunk
+        run: |
+          wget -qO- https://github.com/trunk-rs/trunk/releases/download/v0.21.0/trunk-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          sudo mv trunk /usr/local/bin/
+
+      - name: Build Hades WASM
+        working-directory: hades
+        run: trunk build --release
+
+      - name: Copy build to dist
+        run: |
+          mkdir -p dist
+          cp -r hades/dist/* dist/ 2>/dev/null || true
+          ls -la dist/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
